@@ -259,7 +259,7 @@ dbl  (5): _id, Year, Month, CaabCode, NumberCaught
 <span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># to get the total number of deaths for each Non_Shark_Group and gear type also </span></span>
 <span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>  <span class="co">#removes any missing values in the number_caught column and drops the grouping structure after summarising</span></span>
 <span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> gear, <span class="at">values_from =</span> total_deaths, <span class="at">values_fill =</span> <span class="dv">0</span>) <span class="co"># Pivot the data to create</span></span>
-<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a><span class="co"># a wider format, with separate columns for each gear type </span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a><span class="co"># a wider format, with separate columns for each gear type for better visualization. </span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="which-species-group-is-are-affected-the-most-and-the-number-of-deaths-year-to-year" class="level4">
@@ -594,9 +594,6 @@ dbl  (5): _id, Year, Month, CaabCode, NumberCaught
 </figure>
 </div>
 </section>
-</section>
-<section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section"></h2>
 </section>
 
 </main>
