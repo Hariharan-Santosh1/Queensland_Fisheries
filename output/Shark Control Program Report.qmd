@@ -5,22 +5,6 @@ format: html
 editor: visual
 ---
 
-## Background and Purpose
-
-The Queensland Shark Control Program aims to reduce the risk of shark attacks in the state’s coastal waters (Department of Primary Industries \[DPI\], 2025). It began in 1962 after several fatal attacks and continues to use shark nets and drumlines (baited hooks) at beaches. The program records every animal caught and trials new tools, such as drones and catch alert drumlines. Its 2025 to 2029 management plan sets out how nets and drumlines will operate alongside new technology and community education (DPI, 2025).
-
-Nets and drumlines catch more than the sharks they are set for. The DPI (2024) notes that other marine animals, including whales, dolphins and turtles, are sometimes caught. To limit this, the program checks gear regularly, releases non-target animals alive where possible, uses drumlines instead of nets where it can, and uses sound devices (pingers) to deter whales and dolphins (DPI, 2024). Because release is only attempted whenever possible, some animals die in the gear. Knowing how many die, in which gear and in which areas helps managers see where these measures matter most, and it gives community groups a shared set of facts to discuss. In this note, sharks are treated as target animals, so “non-target” means any animal that is not a shark.
-
-**This brief asks and answers these four questions:**
-
-- How many non-target animals die in the program ?
-
-- Which species groups are affected the most and the number of deaths year to year?
-
-- Which gear is responsible ?
-
-- Where are the deaths concentrated?
-
 ## Data Source
 
 The data was obtain from Queensland Government's QFISH portal (<https://qfish.fisheries.qld.gov.au/> ), Shark Control Program section. The data was accessed on 5 October 2026 and saved as "Number_caught.csv".
@@ -98,10 +82,10 @@ Deaths_total <- Non_Target %>%
   # to get the total number of deaths for each Non_Shark_Group and gear type also 
   #removes any missing values in the number_caught column and drops the grouping structure after summarising
   pivot_wider(names_from = gear, values_from = total_deaths, values_fill = 0) # Pivot the data to create
-# a wider format, with separate columns for each gear type 
+# a wider format, with separate columns for each gear type for better visualization. 
 ```
 
-#### *Which species group is are affected  the most and the number of deaths year to year ?*
+#### *Which species group is are affected the most and the number of deaths year to year ?*
 
 Here we calculates the yearly deaths of non-target animals from 1996 to 2025, split into three categories: marine mammals, marine turtles, and rays, fish and other species. It first keeps only the animals that died, so the analysis focuses on recorded deaths. A new column, Non_Shark_Groups, combines species into these broader categories to make the results easier to compare. The deaths are then totalled for each year, category, and gear type, ignoring missing values. Finally, complete() makes sure every year, category, and gear combination appears, with zero filling any that have no records. This keeps the graphs consistent and makes changes over time easier to see, including years with no deaths for a particular group.
 
@@ -189,46 +173,69 @@ Area_table <- Area_deaths %>%
   arrange(desc(Deaths_per_year)) # Arrange the data in descending order of Deaths_per_year
 ```
 
-## *Visualizing the data* 
+## *Visualizing the data*
 
 #### *How many non-target animals die in the program ?*
 
 ```{r}
- plot1 <- ggplot(data = Deaths_total,
-       aes(x = Non_Shark_Groups, y = Net, fill = Non_Shark_Groups)) + # Create a bar plot of the 
-  # total number of deaths for each Non_Shark_Group and gear type
-  geom_col() +
-  geom_text(aes(label = Net), vjust = -0.5) + # Add text labels to the bars showing the 
-  # total number of deaths for each Non_Shark_Group and gear type
-  scale_fill_manual(values = c("#534AB7", "#1D9E75", "#BA7517")) + # Set the fill colors for the bars
+ # Deaths_total has one column per gear (Net and Drumline). ggplot needs gear in a
+# single column so it can be mapped to the fill colour, so we pivot to long format.
+Deaths_total_long <- Deaths_total %>%
+  pivot_longer(cols = c(Net, Drumline),   # Combine the Net and Drumline columns
+               names_to = "gear",         # The old column names become a new "gear" column
+               values_to = "deaths")      # The values become a new "deaths" column
+# The result has one row per species group and gear type
+
+plot1 <- ggplot(data = Deaths_total_long,
+                aes(x = Non_Shark_Groups, y = deaths, fill = gear)) + # Species group on the x-axis,
+  # number of deaths on the y-axis, and gear type shown by fill colour
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) + # Place the Net and Drumline bars
+  # side by side for each species group instead of stacking them
+  geom_text(aes(label = deaths),
+            position = position_dodge(width = 0.8), vjust = -0.5) + # Add the death count above each bar,
+  # using the same dodge width so each label sits over its own bar
+  scale_fill_manual(values = c(Net = "#534AB7", Drumline = "#1D9E75"), # Set the colours for each gear
+                    # (matching the colours used in the later figures)
+                    labels = c(Net = "Nets", Drumline = "Drumlines")) + # Use plural names in the legend
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1))) + # Start the bars at zero and add 10% space
+  # at the top so the labels are not cut off
   labs(
     title    = "Total non-target animal deaths in the Shark Control Program, 1996-2025",
     subtitle = "Deaths of animals other than sharks, by gear type and species group",
-    x        = NULL,
+    x        = NULL,                          # No x-axis title, the group names are self-explanatory
     y        = "Number of Deceased Animals",
-    fill     = NULL,
+    fill     = "Gear type",                   # Legend title
     caption  = "Source: Queensland Fisheries QFISH Shark Control Program data. Animals released alive are not counted."
   ) +
-  theme_minimal(base_size = 12) + # Set the theme to minimal with a base font size of 12
+  theme_minimal(base_size = 12) + # Clean theme with a base font size of 12
   theme(
-    legend.position      = "none",
-    plot.title           = element_text(face = "bold", size = rel(1.3)), # Set the title to bold and
-    # increase the font size
-    plot.title.position  = "plot", # Set the title position to the top of the plot
-    plot.subtitle        = element_text(colour = "grey35", margin = margin(b = 10)), # Set the subtitle color 
-    # to grey and add a margin below it
-    plot.caption         = element_text(colour = "grey50", size = rel(0.75), hjust = 0), # Set the caption color
-    # to grey, decrease the font size, and left-align it
-    panel.grid.minor     = element_blank(), # Remove the minor grid lines from the plot
-    panel.grid.major.x   = element_blank() # Remove the major grid lines from the x-axis of the plot
+    legend.position      = "top",             # Put the legend above the plot
+    legend.justification = "left",            # Align the legend with the left edge
+    plot.title           = element_text(face = "bold", size = rel(1.3)), # Bold, slightly larger title
+    plot.title.position  = "plot",            # Align the title with the whole plot, not just the panel
+    plot.subtitle        = element_text(colour = "grey35", margin = margin(b = 10)), # Grey subtitle with
+    # a small gap below it
+    plot.caption         = element_text(colour = "grey50", size = rel(0.75), hjust = 0), # Small grey
+    # caption aligned to the left
+    panel.grid.minor     = element_blank(),   # Remove minor grid lines
+    panel.grid.major.x   = element_blank()    # Remove vertical grid lines, as the x-axis is categorical
   )
-ggsave ("Figures/Total_Non_Target_Deaths.png",
-        plot1, width = 9, height = 6,dpi = 400)
+
+# Saved at 400 dpi so the figure stays sharp in the report
+ggsave("Figures/Total_Non_Target_Deaths.png",
+       plot1, width = 9, height = 6, dpi = 400)
+
+# Adds up Net and Drumline deaths for each species group and calculates each
+# group's percentage of all non-target deaths (should total 2,206 across the groups)
+Deaths_total_long %>%
+  group_by(Non_Shark_Groups) %>%
+  summarise(total = sum(deaths), .groups = "drop") %>% # Total deaths per species group, both gears
+  mutate(pct = round(total / sum(total) * 100, 1))     # Percentage share of all non-target deaths
 ```
 
-![*Figure 1 shows the total non-target animal deaths in the Queensland Shark Control Program, 1996-2025, by species group. Each bar shows how many animals other than sharks were recorded as dead, with the count above it. Animals released alive are not included. Rays, fish and other species account for most of the deaths, with 1,286 animals, about 72.5% of the 1,773 non-target deaths shown. Marine mammals follow with 377 deaths (21.3%), and marine turtles have the fewest with 110 (6.2%). The “rays, fish and other species” group covers every non-target animal that is not a mammal or a turtle, so the chart cannot show which species make up that total.*](Figures/Total_Non_Target_Deaths.png)
+![*Figure 1 shows the total non-target animal deaths in the Queensland Shark Control Program, 1996-2025, by gear type and species group. Rays, fish and other species account for most deaths, with 1,641 animals (74.4% of the 2,206 total), of which 1,286 died in nets and 355 on drumlines. Marine mammals follow with 382 deaths (17.3%), almost all in nets (377 of 382). Marine turtles have the fewest with 183 deaths (8.3%), split more evenly between nets (110) and drumlines (73). The "rays, fish and other species" group covers every non-target animal that is not a mammal or a turtle, so the chart cannot show which species make up that total.*](Figures/Total_Non_Target_Deaths.png)
 
-#### *Which species group is are affected  the most and the number of deaths year to year ?*
+#### *Which species group is are affected the most and the number of deaths year to year ?*
 
 ```{r}
 plot2 <- ggplot(data = Deaths_1996_to_2025,
@@ -282,7 +289,7 @@ ggsave("Figures/Year_to_Year_death_for_gear_types.png",plot2,
 
 ![*Figure 2 shows yearly deaths of non-target animals in the Queensland Shark Control Program, 1996-2025, for drumlines (left) and nets (right), split into marine mammals, marine turtles, and rays, fish and other species. Each point is the number of animals recorded as dead that year, and animals released alive are not counted. The two panels use different vertical scales (up to about 33 deaths for drumlines and 68 for nets), so line heights should not be compared between them. Rays, fish and other species have the highest counts on both gears in almost every year, but the numbers swing widely. On nets they range from about 13 to 68 a year, and on drumlines they peak at about 33 in 2025. Marine mammal deaths occur mainly in nets, at roughly 4 to 25 a year, with a peak around 2008 and a rise again to about 17 by 2025. On drumlines they are zero or one in nearly every year. Marine turtle deaths are low on both gears, apart from a brief spike on drumlines between 2019 and 2021 of about 10 to 15 a year. No group shows a steady long-term rise or fall. The main pattern is high variability from year to year, with occasional spikes.*](Figures/Year_to_Year_death_for_gear_types.png)
 
-#### Which gear is responsible? 
+#### Which gear is responsible?
 
 ```{r}
 plot3 <- ggplot (data = Percentage_longer,
@@ -335,10 +342,10 @@ plot3 <- ggplot (data = Percentage_longer,
     strip.text           = element_text(face = "bold", hjust = 0), # Set the facet labels to bold and left-align them
     panel.grid.minor     = element_blank(), # Remove the minor grid lines from the plot
     panel.grid.major.x   = element_blank(), # Remove the major grid lines from the x-axis of the plot
-    panel.spacing        = unit(1, "lines") # Set the spacing between the facets to 1.0
+    panel.spacing        = unit(1, "lines")) # Set the spacing between the facets to 1.0
 ```
 
-![*Figure 3 reveals the non-target animal deaths in nets and drumlines in the Queensland Shark Control Program, 1996-2025. The left panel shows how many non-target animals died each year, and the right panel shows what share of all recorded deaths they made up. Each point is one year, each box covers the middle half of the years, and the thick line marks the median. Animals released alive are not counted. Nets caused far more non-target deaths than drumlines, with a median of 61 animals a year against 12. Non-target animals also made up a bigger share of net deaths, with a median of 31% compared with 3% on drumlines. Almost no years overlap between the two gears on either measure, so the gap holds across the whole period. In a typical year, about one in three animals killed in nets is not a shark.* ](Figures/Percentage_of_gear_based_death.png)
+![*Figure 3 reveals the non-target animal deaths in nets and drumlines in the Queensland Shark Control Program, 1996-2025. The left panel shows how many non-target animals died each year, and the right panel shows what share of all recorded deaths they made up. Each point is one year, each box covers the middle half of the years, and the thick line marks the median. Animals released alive are not counted. Nets caused far more non-target deaths than drumlines, with a median of 61 animals a year against 12. Non-target animals also made up a bigger share of net deaths, with a median of 31% compared with 3% on drumlines. Almost no years overlap between the two gears on either measure, so the gap holds across the whole period. In a typical year, about one in three animals killed in nets is not a shark.*](Figures/Percentage_of_gear_based_death.png)
 
 #### *Where are the deaths concentrated?*
 
@@ -387,34 +394,4 @@ ggsave("Figures/Area_Concentrated.png", plot4, height = 7, width = 9, dpi = 400)
 
 ![*Figure 4 reveals the total non-target animal deaths in shark nets by area, 1996-2025, for the six areas netted for at least 10 years. Each bar shows how many animals other than sharks were recorded as dead, with the yearly average in brackets. Animals released alive are not counted. Deaths are concentrated in a few areas. The Gold Coast recorded the most, with 570 deaths (about 19 a year), followed by Sunshine Coast North with 435 (14.5 a year). Together these two account for about 57% of the deaths across the six areas. Rainbow Beach comes next with 289 (9.6 a year), while Sunshine Coast South, Mackay and Cairns each recorded between about 150 and 170. Cairns has the lowest total but the fourth-highest yearly average, at 8.4 a year, ahead of Sunshine Coast South and Mackay, because nets there were used for fewer years.*](Figures/Area_Concentrated.png)
 
-## Discussion 
-
-This analysis looked at recorded non-target animal deaths in Queensland’s Shark Control Program between 1996 and 2025. In total, 2,206 non-target animals were recorded as dead, and the impact was not spread evenly across species groups, gear types or areas.
-
-Rays, fish and other species made up the largest share of deaths (1,286), followed by marine mammals (377) and marine turtles (110). Because the first group combines many species, the results cannot show which ones are hit hardest. Species-level analysis would help identify vulnerable animals and guide more targeted management.
-
-Nets were linked to about 80% of all non-target deaths, with a median of 61 deaths a year compared with 12 for drumlines. Non-target animals also made up a larger share of deaths in nets (median of about 31%) than on drumlines (about 3%). This fits with the program’s use of drumlines in place of nets where possible. However, these are recorded totals, not rates per device or per unit of effort. The number of devices, where they are set, how long they operate and their catch rates may all contribute, so the results show differences in recorded impact but not the relative risk of each device.
-
-Yearly deaths varied considerably, with no consistent long-term rise or fall across groups. Occasional spikes, such as the rise in turtle deaths on drumlines between 2019 and 2021, show why each group and gear type needs monitoring over time. The data do not explain these changes. Environmental conditions, animal movements or fishing effort may play a role, but that would need further evidence.
-
-Among netted areas, the Gold Coast and Sunshine Coast North together accounted for about 57% of recorded deaths across the six areas netted for at least ten years. These areas may deserve particular attention in future monitoring. Higher totals do not necessarily mean a higher risk to individual animals, since they could reflect more nets, longer operation or local wildlife abundance. Comparing deaths with netting effort and animal populations would give a clearer picture.
-
-Several limitations apply. Only animals recorded as dead are counted, so animals released alive and the wider effects of capture are not captured. Yearly totals do not account for fishing effort. The broad “rays, fish and other species” group limits species-specific conclusions. Netting duration was estimated from the first and last recorded years, so areas with gaps may have their duration overstated, which would understate their average yearly deaths.
-
-Overall, the analysis gives a useful overview of recorded non-target deaths across species groups, gear types and areas. It supports continued monitoring, and future work should include fishing effort, species-level records and more detail on how long and how intensively nets were used. That would show whether the differences come from the gear, the intensity of operations or local conditions, and give a stronger basis for evaluating management.
-
-## Future Action 
-
-- Expand the use of drumlines as they are more practical and safe, replace nets with drumlines, since drumlines were linked to far fewer non-target deaths in these records.
-
--  Evaluate new tools by assessing whether measures such as pingers, drones and catch alert drumlines reduce non-target deaths, particularly in nets.
-
--  Focus on high-risk areas through monitoring the Gold Coast and Sunshine Coast North more closely, and compare their deaths with local wildlife populations and reevaluate usage of nets within those areas.
-
--  Investigate the spikes by looking into the causes of unusual rises, such as the turtle deaths on drumlines in 2019-2021, using environmental and operational records
-
-## References
-
-Department of Primary Industries (2024) Queensland Government, accessed 23 October 2026, <https://www.dpi.qld.gov.au/news-media/campaigns/sharksmart/program/impact>
-
-Department of Primary Industries (2025) *Queensland shark management plan 2025 to 2029*, Queensland Government, accessed 23 October 2026, <https://www.publications.qld.gov.au/dataset/queensland-shark-control-program/resource/833f5143-055f-4fe2-891a-9a60d0635d73>
+## 
