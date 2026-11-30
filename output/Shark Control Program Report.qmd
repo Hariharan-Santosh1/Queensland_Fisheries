@@ -393,5 +393,3 @@ ggsave("Figures/Area_Concentrated.png", plot4, height = 7, width = 9, dpi = 400)
 ```
 
 ![*Figure 4 reveals the total non-target animal deaths in shark nets by area, 1996-2025, for the six areas netted for at least 10 years. Each bar shows how many animals other than sharks were recorded as dead, with the yearly average in brackets. Animals released alive are not counted. Deaths are concentrated in a few areas. The Gold Coast recorded the most, with 570 deaths (about 19 a year), followed by Sunshine Coast North with 435 (14.5 a year). Together these two account for about 57% of the deaths across the six areas. Rainbow Beach comes next with 289 (9.6 a year), while Sunshine Coast South, Mackay and Cairns each recorded between about 150 and 170. Cairns has the lowest total but the fourth-highest yearly average, at 8.4 a year, ahead of Sunshine Coast South and Mackay, because nets there were used for fewer years.*](Figures/Area_Concentrated.png)
-
-## 
