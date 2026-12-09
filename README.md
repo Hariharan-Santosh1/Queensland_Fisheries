@@ -46,23 +46,21 @@ Queensland_Fisheries/
 
 | **Path** | **What it is** |
 |---|---|
-| [`code/`](code/) | R script for the analysis |
-| [`data/`](data/) | Raw input datasets (never edited by hand) |
-| [`output/Figures/`](output/Figures/) | Figures produced by the analysis |
-| [`output/`](output/) | Quarto report (source and rendered HTML) |
+| [`code/`](https://github.com/Hariharan-Santosh1/Queensland_Fisheries/blob/master/code) | R script for the analysis |
+| [`data/`](https://github.com/Hariharan-Santosh1/Queensland_Fisheries/blob/master/data) | Raw input datasets (never edited by hand) |
+| [`output/Figures/`](https://github.com/Hariharan-Santosh1/Queensland_Fisheries/blob/master/output/Figures) | Figures produced by the analysis |
+| [`output/`](https://github.com/Hariharan-Santosh1/Queensland_Fisheries/blob/master/output) | Quarto report (source and rendered HTML) |
 
 ---
 
 ## **Portfolio and project links**
 
-<!-- Update any link below if a page address changes. -->
-
 | **Where** | **Link** |
 |---|---|
-| 📘 **Shark Control Program page (ePortfolio)** | [Add your ePortfolio page link here] |
-| 🏠 **ePortfolio home** | [sites.google.com/view/hariharansantosh/home](https://sites.google.com/view/hariharansantosh/home) |
-| 📄 **Rendered report** | [Shark Control Program Report.html](https://hariharan-santosh1.github.io/Queensland_Fisheries/output/Shark%20Control%20Program%20Report.html) |
-| 💻 **Source code** | [`code/Fisheries_rawscript.R`](code/Fisheries_rawscript.R) |
+| **Shark Control Program page (ePortfolio)** | [sites.google.com/view/hariharansantosh/data-wrangling-in-r/queensland-shark-control-program](https://sites.google.com/view/hariharansantosh/data-wrangling-in-r/queensland-shark-control-program) |
+| **ePortfolio home** | [sites.google.com/view/hariharansantosh/home](https://sites.google.com/view/hariharansantosh/home) |
+| **Rendered report** | [Shark Control Program Report.html](https://hariharan-santosh1.github.io/Queensland_Fisheries/output/Shark%20Control%20Program%20Report.html) |
+| **Source code** | [`code/Fisheries_rawscript.R`](https://github.com/Hariharan-Santosh1/Queensland_Fisheries/blob/master/code/Fisheries_rawscript.R) |
 
 The report holds the written interpretation. This repository holds the code, data and outputs behind it, so every figure and number can be traced back to the script that made it.
 
@@ -81,7 +79,7 @@ Catch records from the Queensland Government's [QFISH portal](https://qfish.fish
 | **File** | **Contents** |
 |---|---|
 | `Number_caught.csv` | Catch records by year, month, area, beach, gear (net or drumline), species group, common and scientific name, alive or deceased status, fate and number caught |
-
+| `Biological_information.csv` | Biological records for caught animals. Not used in the workflow below. |
 
 ### **Workflow**
 
@@ -119,19 +117,19 @@ Catch records from the Queensland Government's [QFISH portal](https://qfish.fish
 
 ### **Figure 1: Total non-target deaths by gear and species group**
 
-<img src="output/Figures/Total_Non_Target_Deaths.png" width="700" alt="Total non-target animal deaths by gear type and species group, 1996 to 2025">
+[![Total non-target animal deaths by gear type and species group, 1996 to 2025](https://github.com/Hariharan-Santosh1/Queensland_Fisheries/raw/master/output/Figures/Total_Non_Target_Deaths.png)](https://github.com/Hariharan-Santosh1/Queensland_Fisheries/blob/master/output/Figures/Total_Non_Target_Deaths.png)
 
 ### **Figure 2: Yearly deaths by gear and species group**
 
-<img src="output/Figures/Year_to_Year_death_for_gear_types.png" width="700" alt="Yearly non-target animal deaths for nets and drumlines, 1996 to 2025">
+[![Yearly non-target animal deaths for nets and drumlines, 1996 to 2025](https://github.com/Hariharan-Santosh1/Queensland_Fisheries/raw/master/output/Figures/Year_to_Year_death_for_gear_types.png)](https://github.com/Hariharan-Santosh1/Queensland_Fisheries/blob/master/output/Figures/Year_to_Year_death_for_gear_types.png)
 
 ### **Figure 3: Which gear is responsible**
 
-<img src="output/Figures/Percentage_of_gear_based_death.png" width="700" alt="Non-target deaths per year and share of deaths that were not sharks, nets compared with drumlines">
+[![Non-target deaths per year and share of deaths that were not sharks, nets compared with drumlines](https://github.com/Hariharan-Santosh1/Queensland_Fisheries/raw/master/output/Figures/Percentage_of_gear_based_death.png)](https://github.com/Hariharan-Santosh1/Queensland_Fisheries/blob/master/output/Figures/Percentage_of_gear_based_death.png)
 
 ### **Figure 4: Where deaths are concentrated**
 
-<img src="output/Figures/Area_Concentrated.png" width="700" alt="Total non-target animal deaths in shark nets by area, 1996 to 2025">
+[![Total non-target animal deaths in shark nets by area, 1996 to 2025](https://github.com/Hariharan-Santosh1/Queensland_Fisheries/raw/master/output/Figures/Area_Concentrated.png)](https://github.com/Hariharan-Santosh1/Queensland_Fisheries/blob/master/output/Figures/Area_Concentrated.png)
 
 ---
 
